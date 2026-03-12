@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>原生家庭羁绊与自我疗愈探索</title>
+    <!-- 使用 Tailwind CSS 加快响应式布局开发 -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 引入 Chart.js 用于绘制雷达图 -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        /* 自定义治愈系字体与色彩体系 */
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&display=swap');
+        
+        body {
+            font-family: 'Noto Sans SC', sans-serif;
+            /* 燕麦色/奶油白 治愈背景 */
+            background-color: #fdfbf7;
+            color: #4a4a4a;
+            overflow-x: hidden;
+        }
+
+        /* 动态呼吸背景光斑 */
+        .bg-blob {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(80px);
+            z-index: 0;
+            opacity: 0.6;
+            animation: breathe 12s infinite alternate ease-in-out;
+        }
+        .blob-1 { width: 300px; height: 300px; background: #fef0cd; top: -10%; left: -10%; }
+        .blob-2 { width: 400px; height: 400px; background: #e3f2fd; bottom: -20%; right: -10%; animation-delay: -5s; }
+        
+        @keyframes breathe {
+            0% { transform: scale(1) translate(0, 0); opacity: 0.4; }
+            100% { transform: scale(1.1) translate(20px, -20px); opacity: 0.7; }
+        }
+
+        /* 核心容器层级提升 */
+        .app-container {
+            position: relative;
+            z-index: 10;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* 页面切换动画 (渐隐上浮/下沉) */
+        .page-section {
+            display: none;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .page-section.active {
+            display: flex;
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        /* 特殊用于答题卡片后退时的动画 */
+        .slide-down-enter {
+            animation: slideDownIn 0.5s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+        }
+        @keyframes slideDownIn {
+            0% { opacity: 0; transform: translateY(-20px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+
+        /* 选项按钮动效 */
+        .option-btn {
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+        .option-btn:active, .option-btn.selected {
+            transform: scale(0.98);
+            background-color: #f0f7f4; /* 极浅的治愈绿 */
+            border-color: #81c784;
+            color: #2e7d32;
+            font-weight: 500;
+        }
+
+        /* 进度条平滑动画 */
+        #progress-fill {
+            transition: width 0.4s ease-out;
+        }
+
+        /* 结果页特殊强调色 */
+        .highlight-text {
+            background: linear-gradient(120deg, #fdfbf7 0%, #fef0cd 100%);
+            background-repeat: no-repeat;
+            background-size: 100% 40%;
+            background-position: 0 80%;
+        }
+        
+        /* 隐藏滚动条但允许滚动 */
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+</head>
+<body>
+
+    <!-- 背景光斑 -->
+    <div class="bg-blob blob-1"></div>
+    <div class="bg-blob blob-2"></div>
+
+    <div class="app-container w-full max-w-2xl mx-auto px-6 py-8 md:py-12">
+        
+        <!-- ==================== 引导页 (Landing Page) ==================== -->
+        <section id="landing-page" class="page-section active flex-col items-center text-center w-full min-h-[80vh] justify-center">
+            
+            <!-- 极简视觉中心 -->
+            <div class="mb-10">
+                <div class="inline-flex items-center justify-center w-16 h-16 rounded-full bg-[#81c784]/10 text-[#81c784] mb-6 shadow-sm">
+                    <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"></path></svg>
+                </div>
+                <h1 class="text-3xl md:text-5xl font-bold mb-4 leading-tight text-gray-800 tracking-tight">
+                    拥抱<span class="text-[#81c784] relative inline-block">内在的小孩
+                        <svg class="absolute w-full h-3 -bottom-1 left-0 text-[#81c784]/30" viewBox="0 0 100 10" preserveAspectRatio="none"><path d="M0 5 Q 50 10 100 5" stroke="currentColor" stroke-width="3" fill="transparent"/></svg>
+                    </span>
+                </h1>
+                <p class="text-gray-500 font-medium tracking-wide">原生家庭羁绊与自我疗愈探索</p>
+            </div>
+            
+            <p class="text-gray-600 mb-8 max-w-md mx-auto leading-relaxed text-sm md:text-base">
+                那些让你在关系中感到疲惫的“下意识反应”，或许只是童年为了获得安全感而穿上的旧铠甲。这是一场不带评判的向内探索。
+            </p>
+            
+            <!-- 提炼的核心理论标签 -->
+            <div class="flex flex-wrap justify-center gap-3 mb-12 text-xs text-gray-500 font-medium">
+                <span class="bg-white/80 backdrop-blur-sm px-4 py-2 rounded-full border border-gray-100 shadow-sm">🧩 图式治疗框架</span>
+                <span class="bg-white/80 backdrop-blur-sm px-4 py-2 rounded-full border border-gray-100 shadow-sm">🔗 依恋理论支撑</span>
+            </div>
+
+            <!-- 兑换码输入区域 -->
+            <div class="w-full flex flex-col items-center mb-6">
+                <input type="text" id="activation-code" placeholder="输入测试兑换码" class="w-full md:w-64 px-6 py-4 rounded-2xl border-2 border-gray-100 bg-white/80 backdrop-blur-sm focus:border-[#81c784] focus:bg-white focus:ring-0 text-center text-lg tracking-widest uppercase transition-all outline-none shadow-sm hover:shadow-md">
+                <p id="code-error" class="text-red-400 text-sm mt-2 hidden transition-opacity font-medium">兑换码不正确，请重新输入</p>
+            </div>
+
+            <button id="start-btn" class="w-full md:w-64 px-8 py-4 bg-gray-800 hover:bg-gray-900 text-white rounded-2xl font-bold text-base shadow-lg hover:shadow-xl transition-all transform hover:-translate-y-1">
+                开始探索
+            </button>
+
+            <!-- 底部极简免责声明 -->
+            <p class="mt-16 text-[11px] text-gray-400 max-w-xs mx-auto leading-relaxed">
+                * 本工具仅供自我心理觉察，不替代专业心理咨询诊断。答题数据仅在本地运行，阅后即焚，绝对保密。
+            </p>
+        </section>
+
+        <!-- ==================== 答题区 (Assessment Section) ==================== -->
+        <section id="assessment-page" class="page-section flex-col w-full h-full pb-20">
+            <!-- 顶部进度条 -->
+            <div class="w-full mb-8 pt-4 sticky top-0 bg-[#fdfbf7]/90 backdrop-blur-sm z-20">
+                <div class="flex justify-between text-xs text-gray-400 mb-2 font-medium">
+                    <span>探索进度</span>
+                    <span id="progress-text">1 / 25</span>
+                </div>
+                <div class="w-full h-1.5 bg-gray-200 rounded-full overflow-hidden">
+                    <div id="progress-fill" class="h-full bg-[#81c784] rounded-full w-[4%]"></div>
+                </div>
+            </div>
+
+            <!-- 题目容器 (动态注入内容) -->
+            <div id="question-container" class="flex-grow flex flex-col justify-center min-h-[50vh]">
+                <!-- JS 动态生成卡片 -->
+            </div>
+
+            <!-- 底部导航 (固定在底部) -->
+            <div class="fixed bottom-0 left-0 w-full p-4 bg-gradient-to-t from-[#fdfbf7] to-transparent z-20">
+                <div class="max-w-2xl mx-auto flex justify-between">
+                    <button id="prev-btn" class="flex items-center text-gray-500 hover:text-gray-800 transition px-4 py-2 opacity-50 cursor-not-allowed disabled">
+                        <svg class="w-5 h-5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
+                        上一题
+                    </button>
+                    <!-- 下一题按钮 -->
+                    <button id="next-btn" class="flex items-center text-[#81c784] hover:text-[#66bb6a] transition px-4 py-2 opacity-50 cursor-not-allowed disabled" style="pointer-events: none;">
+                        下一题
+                        <svg class="w-5 h-5 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== 结果页 (Result Section) ==================== -->
+        <section id="result-page" class="page-section flex-col w-full pb-10">
+            
+            <div class="text-center mb-8 pt-8">
+                <p class="text-sm font-bold text-[#81c784] tracking-widest uppercase mb-2">你的专属探索报告</p>
+                <h2 id="result-title" class="text-3xl font-bold text-gray-800 leading-tight">计算中...</h2>
+            </div>
+
+            <!-- 报告卡片 -->
+            <div class="bg-white rounded-3xl p-6 md:p-8 shadow-sm border border-gray-100 space-y-8 relative overflow-hidden">
+                <!-- 装饰性引号图标 -->
+                <div class="absolute top-4 right-4 text-gray-100 text-6xl font-serif">"</div>
+
+                <!-- 新增：五大维度雷达图谱 -->
+                <div class="w-full max-w-sm mx-auto mb-8 relative z-10">
+                    <p class="text-center text-xs text-gray-400 mb-2">图式受困程度分布 (分数越高影响越深)</p>
+                    <canvas id="radarChartCanvas"></canvas>
+                </div>
+
+                <!-- 模块一：主导图式 & 机制 -->
+                <div>
+                    <h3 class="text-lg font-bold text-gray-800 border-l-4 border-[#81c784] pl-3 mb-3">主导模式：<span id="result-schema" class="font-normal text-gray-600">...</span></h3>
+                    <p id="result-mechanism" class="text-gray-600 leading-relaxed text-sm md:text-base bg-gray-50 p-4 rounded-xl"></p>
+                </div>
+
+                <!-- 模块二：溯源 -->
+                <div>
+                    <h3 class="flex items-center text-lg font-bold text-gray-800 mb-3"><span class="mr-2">🌱</span>原生家庭溯源</h3>
+                    <p id="result-origin" class="text-gray-600 leading-relaxed text-sm md:text-base"></p>
+                </div>
+
+                <!-- 模块三：行动 -->
+                <div>
+                    <h3 class="flex items-center text-lg font-bold text-gray-800 mb-3"><span class="mr-2">💡</span>疗愈微行动</h3>
+                    <div id="result-action" class="space-y-3 text-sm md:text-base text-gray-600">
+                        <!-- JS 注入列表 -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- 模块四：激励金句 (适合截图分享区) -->
+            <div class="mt-8 bg-[#81c784]/10 rounded-2xl p-6 md:p-8 text-center border border-[#81c784]/20 relative">
+                <svg class="absolute top-0 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-8 h-8 text-[#81c784]" fill="currentColor" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+                <p id="result-quote" class="text-lg md:text-xl font-medium text-gray-800 leading-relaxed italic mt-2">
+                    <!-- 金句注入 -->
+                </p>
+            </div>
+            
+            <div class="mt-10 text-center flex flex-col items-center">
+                <p class="text-xs text-gray-400 mb-4">截图保存属于你的疗愈报告</p>
+                <button onclick="resetApp()" class="px-6 py-2 border-2 border-gray-200 text-gray-500 rounded-full hover:bg-gray-50 transition text-sm font-medium">
+                    重新测试
+                </button>
+            </div>
+
+        </section>
+
+    </div>
+
+    <!-- 逻辑脚本 -->
+    <script>
+        // ==========================================
+        // 1. 数据配置：25道题 & 选项方案2
+        // ==========================================
+        const optionsText = [
+            "1. 完全不符合我",
+            "2. 较少符合",
+            "3. 一半一半 / 说不准",
+            "4. 比较符合我",
+            "5. 完全符合我内心真实写照"
+        ];
+
+        // 维度：1:安全感 2:情感连接 3:自主能力 4:自我表达 5:自发性
+        const questionsData = [
+            { id: 1, dim: 1, text: "当对方没有秒回信息，或者态度稍有冷淡时，我会立刻预感“他是不是不喜欢我了/要离开我了”，并想通过作闹或冷战来引起注意。" },
+            { id: 2, dim: 1, text: "比起平稳健康的伴侣，那些若即若离、情绪不稳定、甚至带点“危险”特质的人，反而更能引起我的注意和征服欲。" },
+            { id: 3, dim: 1, text: "如果有人对我太好、太完美，我反而会觉得不真实，内心深处总觉得“这一切随时都会消失”。" },
+            { id: 4, dim: 1, text: "在人际交往中，我常常保留底牌，觉得“谁都靠不住，只有靠自己”，很难完全向另一个人敞开所有秘密。" },
+            { id: 5, dim: 1, text: "看到别人拥有无论发生什么都不会离开的家庭，我会在心里幻想：“如果我也有这样永远不会抛弃我的家人就好了。”" },
+            
+            { id: 6, dim: 2, text: "在聚会或人群中，即使表面热闹，我内心也常有一种“我不属于这里，没人能真正懂我”的孤独感。" },
+            { id: 7, dim: 2, text: "当遇到难以承受的压力时，我想象过能有一个完美的“拯救者”出现，让我可以什么都不管，彻底躺平。" },
+            { id: 8, dim: 2, text: "面对别人的夸奖和赞美，我的第一反应不是开心，而是心虚，觉得“那是因为你没看到我糟糕的一面”。" },
+            { id: 9, dim: 2, text: "我很容易被那些能看穿我的伪装、对我说“你其实很累吧”的人深深打动，甚至愿意为他们付出一切。" },
+            { id: 10, dim: 2, text: "有时候我会故意把事情搞砸，或者在关系中展现出最差劲的一面，只为了测试对方是不是还会继续爱我。" },
+            
+            { id: 11, dim: 3, text: "在面临重大人生选择（如换工作、找对象）时，我常常觉得自己没有能力做出正确的决定，极度渴望有人能直接告诉我答案。" },
+            { id: 12, dim: 3, text: "如果父母或伴侣对我的决定表示不满，我很容易就会动摇，甚至放弃自己原本非常想做的事情。" },
+            { id: 13, dim: 3, text: "我会过度关注父母或伴侣的情绪起伏，他们的喜怒哀乐不仅影响我，甚至让我觉得那是“我的责任”。" },
+            { id: 14, dim: 3, text: "比起自己一个人去探索未知的事物，我更倾向于选择那些别人已经铺好路、绝对安全但可能有点无聊的选项。" },
+            { id: 15, dim: 3, text: "脑海中常常有一个声音在批判自己：“你做不好的”、“你肯定会失败”，导致我在行动前就想放弃。" },
+            
+            { id: 16, dim: 4, text: "遇到需要拒绝别人的场景，我会在心里反复演练话术，但最后往往还是会因为害怕对方失望而说“好”。" },
+            { id: 17, dim: 4, text: "当我的利益被侵犯时，比起理直气壮地争取，我常常选择咽下这口气，告诉自己“算了吧，多一事不如少一事”。" },
+            { id: 18, dim: 4, text: "我经常把别人的需求放在自己的需求之前，觉得“只要大家都开心了，受点委屈也没关系”。" },
+            { id: 19, dim: 4, text: "看到那些敢于在公共场合大声表达不满、随心所欲的人，我内心深处其实有些羡慕他们那种毫无顾忌的状态。" },
+            { id: 20, dim: 4, text: "在亲密关系中，我常常扮演那个“照顾者”或“倾听者”的角色，却很少主动表达“我需要你陪我/帮我”。" },
+            
+            { id: 21, dim: 5, text: "即使我已经取得了不错的成绩，我也很难感到真正的快乐，总觉得“我还不够好，下次绝不能出错”。" },
+            { id: 22, dim: 5, text: "面对负面情绪（如悲伤、愤怒），我倾向于用理智去分析它，或者用工作、忙碌来麻痹自己，而不是纯粹地大哭一场。" },
+            { id: 23, dim: 5, text: "我对“玩乐”和“放松”有一种负罪感，觉得时间必须用来做有意义、有产出的事情才行。" },
+            { id: 24, dim: 5, text: "在面对生活中的挫折时，我坚信“抱怨是没有用的”，我会强迫自己立刻振作起来去解决问题，绝不允许自己展现脆弱。" },
+            { id: 25, dim: 5, text: "看到别人毫无顾忌地开怀大笑或者放声大哭，我会在心里默默感慨：“如果我也能这样不加掩饰地释放情绪就好了。”" }
+        ];
+
+        // 随机打乱题目顺序（提升测试客观性），但保留原始维度映射
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+        const testQuestions = shuffleArray([...questionsData]);
+
+        // ==========================================
+        // 2. 结果文案配置库
+        // ==========================================
+        const resultDict = {
+            1: {
+                title: "随时防备失去的“巡逻者”",
+                schema: "遗弃与不稳定图式 (Abandonment Schema)",
+                mechanism: "你的内心防线：在关系中，你常常处于一种高度警觉的状态。你潜意识深信亲密关系必然破裂，导致在依恋系统中频繁激活<b>过度唤起 (Hyperactivation)</b>，一点风吹草动都会让你觉得“他是不是要离开我了”。",
+                origin: "这可能源于早年抚养者的情感不可得、频繁缺席或情绪极度不稳定。这阻断了安全型依恋的形成环境，让你内心那个“害怕被丢下”的小孩一直没有长大。",
+                actions: [
+                    "<b>1. “情绪验尸”记录法</b>：当对方没回消息极度恐慌时，写下：此刻我感受到的绝望，是针对眼前的人，还是回到了小时候那种没人管的恐惧？将过去与现实剥离。",
+                    "<b>2. 建立绝对安全锚点</b>：设定一个无论发生什么都不会改变的日常仪式（如睡前阅读）。告诉自己：“即使外界再动荡，此刻我是安全的，我有能力照顾好自己。”",
+                    "<b>3. 延迟反应训练</b>：当感到被忽视想要发作时，强制自己先深呼吸 10 次，或者倒数 60 秒，打破“刺激-反应”的自动化死循环。",
+                    "<b>4. 分离现实与想象</b>：问自己：“我现在的恐慌，是因为对方真的做了伤害我的事，还是我自己脑补了最坏的结局？”",
+                    "<b>5. 自我安抚清单</b>：列出 5 件一个人做也能感到快乐和安全的小事（如泡澡、听播客），在焦虑来袭时立刻去执行其中一件。"
+                ],
+                quote: "曾经那个在风雨中惶恐等待伞的小孩，其实已经悄悄长大了。现在的你，完全有能力为自己撑起一把永远不会破漏、也永远不会离开的伞。你不必再向外确认谁会留下，因为你自己的存在，就是你最大的安全感。"
+            },
+            2: {
+                title: "渴望被看见的“隐形人”",
+                schema: "情感剥夺与缺陷图式 (Defectiveness Schema)",
+                mechanism: "你的内心防线：你内心深处常有一种挥之不去的孤独感，内化了<b>核心低自尊 (Core Low Self-Esteem)</b>。你倾向于发展出<b>假性自体 (False Self)</b> 来掩饰内心的不完美，觉得如果别人看到真实的你就会离开。",
+                origin: "这往往是因为在成长过程中，遭遇了长期的情感忽视 (Emotional Neglect)，你的真实情感需求（如委屈、害怕）没有被充分<b>镜映 (Mirroring)</b> 和接纳。",
+                actions: [
+                    "<b>1. “无条件偏爱”滤镜</b>：每天早上洗漱照镜子时，看着自己的眼睛默念：“即使你今天把事情搞砸了，即使有很多缺点，你也依然值得被爱。”",
+                    "<b>2. 安全的微量暴露</b>：找一个感到绝对安全的朋友，试着分享一个你觉得很“蠢”的小烦恼或小失败。真实体验一次露出脆弱肚皮后，被接纳的治愈感。",
+                    "<b>3. 主动表达微小需求</b>：尝试对亲近的人说一次“我希望你能陪我待一会”，而不是用生闷气来等待别人猜测你的心思。",
+                    "<b>4. 停止“自我霸凌”</b>：当脑海中出现“我太糟糕了”的声音时，立刻在心里喊“停”，并把它替换成“我只是搞砸了一件事，不代表我这个人毫无价值”。",
+                    "<b>5. 收集“被爱证据”</b>：准备一个专门的备忘录，记录别人对你的肯定、夸奖或为你做的一件小事。在自我怀疑时拿出来翻阅。"
+                ],
+                quote: "你不需要变得完美无瑕，才配得到这个世界的偏爱。那些你拼命想要掩藏的脆弱和裂痕，恰恰是光照进你生命里的地方。请相信，哪怕带着伤痕，真实的你也依然值得被温柔以待，本就光芒万丈。"
+            },
+            3: {
+                title: "寻找标准答案的“迷航者”",
+                schema: "依赖与未分化图式 (Dependence Schema)",
+                mechanism: "你的内心防线：面对选择，你常感到<b>自我效能感 (Self-Efficacy)</b> 极低。你极度渴望外界能给你确定的“标准答案”，容易陷入与权威或伴侣的<b>病理性共生 (Pathological Symbiosis)</b> 状态。",
+                origin: "原生家庭的过度保护 (Overprotection) 或高压控制，导致你与抚养者产生了<b>心理边界融合 (Boundary Diffusion)</b>，剥夺了你通过独立试错来建立自信的机会。",
+                actions: [
+                    "<b>1. “为小事拍板”练习</b>：连续一周，每天独立决定一件微小的事（吃什么、去哪散步），不询问任何人意见直接去做。把决策权拿回自己手里。",
+                    "<b>2. 设立“容错清单”</b>：允许自己每月有两次“安全犯错”额度。选错时对自己笑一笑：“看，选错了天也没有塌下来，我也能自己走回来。”",
+                    "<b>3. 剥离他人期待</b>：在做决定前，拿出一张纸写下：“这是父母/伴侣希望我选的”和“这是抛开一切包袱我自己想选的”，直面真实的内心。",
+                    "<b>4. 记录“成功日记”</b>：每天睡前写下今天靠自己独立完成的 3 件事，哪怕只是“自己换了一个灯泡”，不断积累自我效能感。",
+                    "<b>5. 拆解恐惧目标</b>：将觉得“我肯定做不到”的大目标，拆解成哪怕连小孩子都能完成的第一步，只专注迈出第一步。"
+                ],
+                quote: "人生不是一张只有唯一正确答案的答题卡。就算偶尔选错了一条路，你也不会因此失去整片旷野。去勇敢地握住属于你自己的方向盘吧，哪怕开得慢一点、绕一点远路，这沿途的风景也终于只属于你一个人。"
+            },
+            4: {
+                title: "过度承载的“隐形守护者”",
+                schema: "顺从与自我牺牲图式 (Self-Sacrifice Schema)",
+                mechanism: "你的内心防线：你有着极强的共情能力，但在面对压力时，极易激活<b>讨好型防御机制 (Fawn Response)</b>。你习惯通过压抑自体需求、让渡边界，来换取关系的和谐。",
+                origin: "在你的早期经验里，爱往往是高度条件化的 (Conditional Positive Regard)。你可能过早地学会了通过“懂事”或照顾大人的情绪来换取认可，被迫发生了角色倒错。",
+                actions: [
+                    "<b>1. 黄金三秒法则</b>：下次有人找你帮忙，把下意识冲到嘴边的“好的”咽回去，换成：“我需要先看一下时间安排晚点答复你。”争取思考空间。",
+                    "<b>2. 每天拒绝一次打卡</b>：从最没有心理负担的事开始练习（如拒绝推销）。慢慢体会“拒绝别人，别人并不会因此毁灭，我也很安全”的现实。",
+                    "<b>3. 寻找愤怒的价值</b>：允许自己生气。当你感到委屈时，试着在安全的空间里大声说出你的不满，体会愤怒带给你的力量。",
+                    "<b>4. 定期“消失”一小时</b>：每周设定一个免打扰时间，切断与外界的联系，告诉别人“这段时间我不在”，纯粹为自己充充电。",
+                    "<b>5. 课题分离练习</b>：当别人情绪低落时，在心里画一条线，告诉自己：“那是他的课题，我可以陪伴，但我不需要为他的情绪负责，更不需要去拯救。”"
+                ],
+                quote: "你已经做了一个太久、太称职的守护者，为了别人的期待扛下了太多重量。从今天起，请试着把你发给全世界的糖，偷偷留一颗给自己。你的快乐和委屈，永远比其他所有人的评价都更重要。"
+            },
+            5: {
+                title: "无法松懈的“发条人”",
+                schema: "情感压抑与苛刻标准图式 (Unrelenting Standards Schema)",
+                mechanism: "你的内心防线：你对自己有着严苛的要求，高度依赖<b>理智化 (Intellectualization)</b> 来压抑感性。你很难体验到纯粹的愉悦，认为事情必须是有用的、正确的。",
+                origin: "家庭价值观极度偏向成就导向与完美主义。悲伤、快乐等本能情绪曾被抚养者贴上“无用”或“脆弱”的标签，让你给自己上紧了发条。",
+                actions: [
+                    "<b>1. 计划外的无用时光</b>：每周强制划出 1 小时空白期。只允许发呆、涂鸦或闲逛。体会“无所事事本身就是一种巨大的价值”。",
+                    "<b>2. 情绪命名而非解决</b>：想哭或愤怒时，不要理智分析为什么。抱住自己说：“我现在就是很难过/生气”，允许情绪停留 15 分钟，不去审判它。",
+                    "<b>3. 庆祝不完美</b>：当事情只做到 80 分时，不再苛责剩下的 20 分，而是买一杯奶茶或一束花，奖励自己“完成比完美更重要”。",
+                    "<b>4. 体验“微小失控”</b>：刻意去打破一项无关紧要的规则，比如偶尔一次不叠被子、吃一顿垃圾食品，体会“失控也不会带来灾难”的轻松感。",
+                    "<b>5. 培养纯粹的爱好</b>：寻找一项不能变现、不能写进简历、纯粹只为了开心的爱好（如玩泥巴、拼图），在其中找回童年的自发性。"
+                ],
+                quote: "生活从来不是一场不能犯错的精密实验，而是一座允许你尽情撒欢的游乐场。去大哭、去大笑、去理直气壮地“浪费”时间吧。哪怕偶尔让发条松懈、让列车脱轨，你也依然耀眼且珍贵。"
+            }
+        };
+
+        // ==========================================
+        // 3. 核心应用逻辑
+        // ==========================================
+        let currentQuestionIndex = 0;
+        let userAnswers = new Array(25).fill(null); // 存储答案分数
+
+        const DOM = {
+            landingPage: document.getElementById('landing-page'),
+            assessmentPage: document.getElementById('assessment-page'),
+            resultPage: document.getElementById('result-page'),
+            startBtn: document.getElementById('start-btn'),
+            questionContainer: document.getElementById('question-container'),
+            prevBtn: document.getElementById('prev-btn'),
+            nextBtn: document.getElementById('next-btn'),
+            progressText: document.getElementById('progress-text'),
+            progressFill: document.getElementById('progress-fill')
+        };
+
+        // 初始化
+        function initApp() {
+            DOM.startBtn.addEventListener('click', startAssessment);
+            DOM.prevBtn.addEventListener('click', goPrevQuestion);
+            DOM.nextBtn.addEventListener('click', goNextQuestion);
+        }
+
+        // 页面切换统筹
+        function showPage(pageElement) {
+            document.querySelectorAll('.page-section').forEach(el => el.classList.remove('active'));
+            // 延时添加确保 transition 生效
+            setTimeout(() => {
+                pageElement.classList.add('active');
+            }, 50);
+        }
+
+        function startAssessment() {
+            // 兑换码校验逻辑
+            const codeInput = document.getElementById('activation-code');
+            const errorMsg = document.getElementById('code-error');
+            
+            // 去除所有空格（包含全角半角），并转为大写，以便兼容不同输入法
+            const code = codeInput.value.replace(/\s+/g, '').toUpperCase();
+
+            if (code !== 'RTYU') {
+                errorMsg.classList.remove('hidden');
+                // 添加一个简单的震动提示动画类
+                codeInput.classList.add('border-red-400', 'animate-pulse');
+                setTimeout(() => {
+                    codeInput.classList.remove('animate-pulse');
+                }, 500);
+                return;
+            }
+            
+            errorMsg.classList.add('hidden');
+            codeInput.classList.remove('border-red-400');
+
+            showPage(DOM.assessmentPage);
+            renderQuestion(0, 'forward');
+            updateProgress();
+        }
+
+        // 渲染单道题目
+        function renderQuestion(index, direction = 'forward') {
+            const q = testQuestions[index];
+            const hasAnswered = userAnswers[index] !== null;
+
+            // 构建卡片 HTML
+            let optionsHtml = '';
+            optionsText.forEach((text, i) => {
+                const score = i + 1;
+                const isSelected = userAnswers[index] === score;
+                optionsHtml += `
+                    <button class="option-btn w-full text-left p-4 rounded-xl mb-3 bg-white shadow-sm text-gray-700 hover:bg-gray-50 focus:outline-none ${isSelected ? 'selected' : ''}" data-score="${score}">
+                        ${text}
+                    </button>
+                `;
+            });
+
+            const cardHtml = `
+                <div class="question-card w-full max-w-lg mx-auto ${direction === 'backward' ? 'slide-down-enter' : ''}">
+                    <h2 class="text-xl md:text-2xl font-medium text-gray-800 mb-8 leading-relaxed">
+                        <span class="text-[#81c784] font-bold mr-2">Q${index + 1}.</span>
+                        ${q.text}
+                    </h2>
+                    <div class="options-container flex flex-col">
+                        ${optionsHtml}
+                    </div>
+                </div>
+            `;
+
+            DOM.questionContainer.innerHTML = cardHtml;
+            bindOptionEvents();
+
+            // 更新导航按钮状态
+            if (index === 0) {
+                DOM.prevBtn.classList.add('opacity-50', 'cursor-not-allowed');
+                DOM.prevBtn.style.pointerEvents = 'none';
+            } else {
+                DOM.prevBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+                DOM.prevBtn.style.pointerEvents = 'auto';
+            }
+
+            // 更新“下一题”按钮状态
+            if (hasAnswered) {
+                DOM.nextBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+                DOM.nextBtn.style.pointerEvents = 'auto';
+            } else {
+                DOM.nextBtn.classList.add('opacity-50', 'cursor-not-allowed');
+                DOM.nextBtn.style.pointerEvents = 'none';
+            }
+        }
+
+        // 选项点击事件与丝滑切换
+        function bindOptionEvents() {
+            const btns = document.querySelectorAll('.option-btn');
+            btns.forEach(btn => {
+                btn.addEventListener('click', function() {
+                    // 1. UI 选中反馈
+                    btns.forEach(b => b.classList.remove('selected'));
+                    this.classList.add('selected');
+
+                    // 2. 记录分数
+                    const score = parseInt(this.getAttribute('data-score'));
+                    userAnswers[currentQuestionIndex] = score;
+
+                    // 3. 激活“下一题”按钮
+                    DOM.nextBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+                    DOM.nextBtn.style.pointerEvents = 'auto';
+
+                    // 4. 延迟丝滑切换 (核心体验点)
+                    const card = document.querySelector('.question-card');
+                    setTimeout(() => {
+                        // 准备滑出动画
+                        card.style.opacity = '0';
+                        card.style.transform = 'translateY(-20px)';
+                        card.style.transition = 'all 0.4s ease-out';
+                        
+                        setTimeout(() => {
+                            goNextQuestion();
+                        }, 400); // 等待淡出动画完成
+                    }, 400); // 选项高亮停留时间，建立掌控感
+                });
+            });
+        }
+
+        function goNextQuestion() {
+            if (currentQuestionIndex < 24) {
+                currentQuestionIndex++;
+                renderQuestion(currentQuestionIndex, 'forward');
+                updateProgress();
+            } else {
+                calculateResults();
+            }
+        }
+
+        function goPrevQuestion() {
+            if (currentQuestionIndex > 0) {
+                currentQuestionIndex--;
+                renderQuestion(currentQuestionIndex, 'backward');
+                updateProgress();
+            }
+        }
+
+        function updateProgress() {
+            const current = currentQuestionIndex + 1;
+            DOM.progressText.innerText = `${current} / 25`;
+            DOM.progressFill.style.width = `${(current / 25) * 100}%`;
+        }
+
+        // ==========================================
+        // 4. 计算逻辑与结果展示 (包含雷达图)
+        // ==========================================
+        
+        let radarChartInstance = null; // 存储雷达图实例
+
+        function renderRadarChart(scores) {
+            const ctx = document.getElementById('radarChartCanvas').getContext('2d');
+            
+            // 如果图表已存在，先销毁旧图表以防重绘冲突
+            if (radarChartInstance) {
+                radarChartInstance.destroy();
+            }
+            
+            radarChartInstance = new Chart(ctx, {
+                type: 'radar',
+                data: {
+                    labels: ['核心安全感', '情感连接', '自主能力', '自我表达', '自发性'],
+                    datasets: [{
+                        label: '图式受困指数',
+                        data: [scores[1], scores[2], scores[3], scores[4], scores[5]],
+                        backgroundColor: 'rgba(129, 199, 132, 0.2)', // 治愈绿半透明填充
+                        borderColor: 'rgba(129, 199, 132, 1)',
+                        pointBackgroundColor: 'rgba(129, 199, 132, 1)',
+                        pointBorderColor: '#fff',
+                        pointHoverBackgroundColor: '#fff',
+                        pointHoverBorderColor: 'rgba(129, 199, 132, 1)',
+                        borderWidth: 2,
+                    }]
+                },
+                options: {
+                    scales: {
+                        r: {
+                            angleLines: { color: 'rgba(0,0,0,0.05)' },
+                            grid: { color: 'rgba(0,0,0,0.05)' },
+                            pointLabels: {
+                                font: { family: "'Noto Sans SC', sans-serif", size: 12, weight: '500' },
+                                color: '#6b7280' // gray-500
+                            },
+                            ticks: { 
+                                display: false, // 隐藏具体数字刻度，保持美观
+                                min: 5,         // 每维度最低5分(全选1)
+                                max: 25         // 每维度最高25分(全选5)
+                            } 
+                        }
+                    },
+                    plugins: {
+                        legend: { display: false }, // 隐藏多余的图例
+                        tooltip: {
+                            backgroundColor: 'rgba(0,0,0,0.7)',
+                            padding: 10,
+                            displayColors: false,
+                            callbacks: {
+                                label: function(context) {
+                                    return `指数: ${context.raw} / 25`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function calculateResults() {
+            // 初始化 5 个维度的总分
+            const dimScores = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
+            
+            // 累加分数
+            testQuestions.forEach((q, index) => {
+                dimScores[q.dim] += userAnswers[index];
+            });
+
+            // 找出最高分的维度
+            let maxDim = 1;
+            let maxScore = -1;
+            for (let dim in dimScores) {
+                if (dimScores[dim] > maxScore) {
+                    maxScore = dimScores[dim];
+                    maxDim = parseInt(dim);
+                }
+            }
+
+            // 在某些极端情况下可能有并列最高分，由于是轻量级测试，取第一个达到的即可
+            renderResultPage(maxDim, dimScores);
+        }
+
+        function renderResultPage(dimension, dimScores) {
+            const data = resultDict[dimension];
+            
+            document.getElementById('result-title').innerHTML = `<span class="highlight-text px-1">${data.title}</span>`;
+            document.getElementById('result-schema').innerText = data.schema;
+            document.getElementById('result-mechanism').innerHTML = data.mechanism;
+            document.getElementById('result-origin').innerHTML = data.origin;
+            
+            // 渲染行动列表
+            const actionHtml = data.actions.map(act => `<div class="bg-gray-50 p-4 rounded-xl border border-gray-100">${act}</div>`).join('');
+            document.getElementById('result-action').innerHTML = actionHtml;
+            
+            document.getElementById('result-quote').innerText = data.quote;
+
+            // 绘制雷达图
+            renderRadarChart(dimScores);
+
+            showPage(DOM.resultPage);
+            // 自动滚动到顶部
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // 重新测试逻辑（返回首页并重置状态）
+        function resetApp() {
+            // 重置用户数据
+            userAnswers.fill(null);
+            currentQuestionIndex = 0;
+            
+            // 清空兑换码输入框和错误提示
+            const codeInput = document.getElementById('activation-code');
+            codeInput.value = '';
+            codeInput.classList.remove('border-red-400');
+            document.getElementById('code-error').classList.add('hidden');
+            
+            // 重新洗牌题目顺序
+            // testQuestions = shuffleArray([...questionsData]);
+            
+            // 返回首页
+            showPage(DOM.landingPage);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // 启动应用
+        document.addEventListener('DOMContentLoaded', initApp);
+
+    </script>
+</body>
+</html>
